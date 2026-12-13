@@ -204,9 +204,19 @@ def queue_health(db, *, now=None):
     import math
     now=time.time()if now is None else now
     if type(now)not in(int,float)or not math.isfinite(now):raise ValueError("Heure invalide / Invalid time / Hora inválida")
-    rows=db.execute("SELECT status,attempts,next_attempt_at FROM events").fetchall()
-    pending=[r for r in rows if r[0]=='pending'];due=[r for r in pending if r[2]<=now]
-    return {'total':len(rows),'done':sum(r[0]=='done'for r in rows),'pending':len(pending),'due':len(due),'delayed':len(pending)-len(due),'attempts':sum(r[1]for r in rows),'next_pending_at':min((r[2]for r in pending),default=None),'contains_log_text':False}
+    total, done, pending, due, attempts, next_pending = db.execute(
+        """SELECT COUNT(*),
+                  COUNT(CASE WHEN status = 'done' THEN 1 END),
+                  COUNT(CASE WHEN status = 'pending' THEN 1 END),
+                  COUNT(CASE WHEN status = 'pending' AND next_attempt_at <= ? THEN 1 END),
+                  COALESCE(SUM(attempts), 0),
+                  MIN(CASE WHEN status = 'pending' THEN next_attempt_at END)
+           FROM events""", (now,)
+    ).fetchone()
+    return {'total': total, 'done': done, 'pending': pending, 'due': due,
+            'delayed': pending - due, 'attempts': attempts,
+            'next_pending_at': next_pending, 'contains_log_text': False}
+
 
 def reschedule_pending(db,uuid,*,now=None):
     error='Replanification invalide / Invalid reschedule / Reprogramación inválida'
