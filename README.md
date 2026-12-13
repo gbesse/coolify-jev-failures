@@ -39,3 +39,12 @@ FR : Replanifier une classification locale en attente sans réinitialiser ses te
 EN: Reschedule pending local classification without resetting attempts or redeploying.
 
 ES: Reprogramar clasificación local pendiente sin reiniciar intentos ni desplegar.
+
+
+## Mise à jour / Update / Actualización
+
+L’état de la file agrège les compteurs dans SQLite et transmet une seule ligne au lecteur. Le total global parcourt toujours la table.
+
+Aggregate queue health inside SQLite and return a single row to the caller. Global totals still scan the table.
+
+Agregar el estado de la cola en SQLite y devolver una sola fila. Los totales globales siguen recorriendo la tabla.
